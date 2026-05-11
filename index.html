@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Conectar WhatsApp</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#e0f2fe 0%,#f0fdf4 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .card{background:white;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,0.1);padding:40px 32px;max-width:420px;width:100%;text-align:center}
+    .brand{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px}
+    .brand-icon{width:40px;height:40px;background:#dbeafe;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+    .brand-text{font-size:16px;font-weight:700;color:#0f172a;text-align:left;line-height:1.2}
+    .brand-text span{display:block;font-size:11px;font-weight:400;color:#64748b;letter-spacing:.05em;text-transform:uppercase}
+    .divider{height:1px;background:#f1f5f9;margin:20px 0}
+    h1{font-size:20px;font-weight:700;color:#0f172a;margin-bottom:6px}
+    .subtitle{font-size:14px;color:#64748b;margin-bottom:24px;line-height:1.5}
+    .qr-box{background:#f8fafc;border-radius:16px;padding:24px;margin-bottom:20px;min-height:270px;display:flex;align-items:center;justify-content:center;border:2px solid #e2e8f0}
+    .qr-box img{width:220px;height:220px;border-radius:8px}
+    .spinner-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+    .spinner{width:40px;height:40px;border:3px solid #e2e8f0;border-top-color:#3b82f6;border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .spinner-wrap p{font-size:14px;color:#64748b}
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:500;margin-bottom:16px}
+    .dot{width:8px;height:8px;border-radius:50%}
+    .badge.waiting{background:#fef9c3;color:#854d0e}.badge.waiting .dot{background:#eab308;animation:pulse 1.5s infinite}
+    .badge.connected{background:#dcfce7;color:#166534}.badge.connected .dot{background:#22c55e}
+    .badge.error{background:#fee2e2;color:#991b1b}.badge.error .dot{background:#ef4444}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+    .timer{font-size:13px;color:#94a3b8;margin-bottom:20px}.timer strong{color:#3b82f6}
+    .steps{text-align:left;background:#f8fafc;border-radius:12px;padding:16px;margin-bottom:20px}
+    .steps p{font-size:13px;font-weight:600;color:#374151;margin-bottom:8px}
+    .steps ol{padding-left:18px}
+    .steps li{font-size:13px;color:#64748b;margin-bottom:4px;line-height:1.5}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:12px;font-size:14px;font-weight:600;border:none;cursor:pointer;transition:all .2s;width:100%}
+    .btn-primary{background:#3b82f6;color:white}.btn-primary:hover{background:#2563eb;transform:translateY(-1px)}
+    .btn-ghost{background:#f1f5f9;color:#475569;margin-top:10px}.btn-ghost:hover{background:#e2e8f0}
+    .success-icon{width:72px;height:72px;background:#dcfce7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:36px}
+    .success h2{font-size:20px;font-weight:700;color:#166534;margin-bottom:8px}
+    .success p{font-size:14px;color:#64748b}
+    .instance-name{font-size:12px;color:#94a3b8;margin-top:16px}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <div class="brand">
+    <div class="brand-icon">📡</div>
+    <div class="brand-text">
+      ZUVA
+      <span>Conexão WhatsApp</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Sem instância -->
+  <div id="screen-noinstance" class="hidden">
+    <h1>Link inválido</h1>
+    <p class="subtitle">Este link não contém uma instância válida.<br/>Entre em contato com o suporte.</p>
+    <div class="qr-box"><div class="spinner-wrap"><div style="font-size:48px">⚠️</div><p>Parâmetro ausente</p></div></div>
+  </div>
+
+  <!-- Carregando -->
+  <div id="screen-loading">
+    <h1>Preparando conexão...</h1>
+    <p class="subtitle">Aguarde um instante</p>
+    <div class="qr-box"><div class="spinner-wrap"><div class="spinner"></div><p>Buscando QR Code...</p></div></div>
+  </div>
+
+  <!-- QR Code -->
+  <div id="screen-qr" class="hidden">
+    <h1>Escanear QR Code</h1>
+    <p class="subtitle">Abra o WhatsApp e escaneie o código abaixo para conectar</p>
+    <div class="badge waiting"><div class="dot"></div><span>Aguardando escaneamento</span></div>
+    <div class="qr-box"><img id="qr-image" src="" alt="QR Code"/></div>
+    <div class="steps">
+      <p>📱 Como escanear:</p>
+      <ol>
+        <li>Abra o <strong>WhatsApp</strong> no seu celular</li>
+        <li>Toque nos 3 pontinhos <strong>(⋮)</strong> ou em <strong>Configurações</strong></li>
+        <li>Selecione <strong>Aparelhos conectados</strong></li>
+        <li>Toque em <strong>Conectar um aparelho</strong></li>
+        <li>Aponte a câmera para o QR Code acima</li>
+      </ol>
+    </div>
+    <div class="timer">QR atualiza em <strong id="countdown">45</strong>s</div>
+    <button class="btn btn-ghost" onclick="fetchQR()">🔄 Atualizar QR Code</button>
+  </div>
+
+  <!-- Conectado -->
+  <div id="screen-connected" class="hidden">
+    <h1>Tudo certo! 🎉</h1>
+    <div class="badge connected"><div class="dot"></div><span>WhatsApp conectado</span></div>
+    <div class="qr-box">
+      <div class="success">
+        <div class="success-icon">✅</div>
+        <h2>Conectado com sucesso!</h2>
+        <p>O WhatsApp foi conectado.<br/>O assistente já está ativo.</p>
+      </div>
+    </div>
+    <button class="btn btn-ghost" onclick="fetchQR()">🔄 Verificar novamente</button>
+  </div>
+
+  <!-- Erro -->
+  <div id="screen-error" class="hidden">
+    <h1>Algo deu errado</h1>
+    <p class="subtitle" id="error-msg">Não foi possível buscar o QR Code</p>
+    <div class="qr-box"><div class="spinner-wrap"><div style="font-size:48px">⚠️</div><p style="color:#ef4444">Erro de conexão</p></div></div>
+    <button class="btn btn-primary" onclick="fetchQR()">🔄 Tentar novamente</button>
+  </div>
+
+  <p class="instance-name" id="instance-label"></p>
+</div>
+
+<script>
+  const EVOLUTION_URL = '${EVOLUTION_URL}';
+  const API_KEY = '${EVOLUTION_API_KEY}';
+
+  const params = new URLSearchParams(window.location.search);
+  const INSTANCE = params.get('instance');
+
+  let countdown = 45;
+  let timerInterval = null;
+  let checkInterval = null;
+
+  function showScreen(name) {
+    ['noinstance','loading','qr','connected','error'].forEach(s => {
+      document.getElementById('screen-' + s).classList.add('hidden');
+    });
+    document.getElementById('screen-' + name).classList.remove('hidden');
+  }
+
+  function startCountdown() {
+    clearInterval(timerInterval);
+    countdown = 45;
+    document.getElementById('countdown').textContent = countdown;
+    timerInterval = setInterval(() => {
+      countdown--;
+      const el = document.getElementById('countdown');
+      if (el) el.textContent = countdown;
+      if (countdown <= 0) { clearInterval(timerInterval); fetchQR(); }
+    }, 1000);
+  }
+
+  function startStatusCheck() {
+    clearInterval(checkInterval);
+    checkInterval = setInterval(async () => {
+      try {
+        const res = await fetch(`${EVOLUTION_URL}/instance/connectionState/${INSTANCE}`, {
+          headers: { apikey: API_KEY }
+        });
+        const data = await res.json();
+        const state = data?.instance?.state || data?.state;
+        if (state === 'open') {
+          clearInterval(checkInterval);
+          clearInterval(timerInterval);
+          showScreen('connected');
+        }
+      } catch(e) {}
+    }, 5000);
+  }
+
+  async function fetchQR() {
+    if (!INSTANCE) { showScreen('noinstance'); return; }
+    document.getElementById('instance-label').textContent = 'Instância: ' + INSTANCE;
+    showScreen('loading');
+    clearInterval(timerInterval);
+    clearInterval(checkInterval);
+    try {
+      const res = await fetch(`${EVOLUTION_URL}/instance/connect/${INSTANCE}`, {
+        headers: { apikey: API_KEY }
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const state = data?.instance?.state || data?.state;
+      if (state === 'open') { showScreen('connected'); return; }
+      if (data.base64) {
+        document.getElementById('qr-image').src = data.base64;
+        showScreen('qr');
+        startCountdown();
+        startStatusCheck();
+        return;
+      }
+      throw new Error('QR Code não disponível. Verifique se a instância está ativa.');
+    } catch(err) {
+      document.getElementById('error-msg').textContent = err.message;
+      showScreen('error');
+    }
+  }
+
+  fetchQR();
+</script>
+</body>
+</html>

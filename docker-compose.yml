@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  zuva-qr-manager:
+    build: .
+    restart: always
+    environment:
+      - EVOLUTION_URL=${EVOLUTION_URL}
+      - EVOLUTION_API_KEY=${EVOLUTION_API_KEY}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.zuva-qr.rule=Host(`qr.zuva.com.br`)"
+      - "traefik.http.routers.zuva-qr.entrypoints=websecure"
+      - "traefik.http.routers.zuva-qr.tls.certresolver=letsencrypt"
+      - "traefik.http.services.zuva-qr.loadbalancer.server.port=80"
+    networks:
+      - traefik-public
+
+networks:
+  traefik-public:
+    external: true
